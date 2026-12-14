@@ -17,7 +17,7 @@ Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy �
 
 1. WordPress admin → **Bővítmények → Új bővítmény → Bővítmény feltöltése** → válaszd ki az `eclat-events.zip` fájlt → **Telepítés most** → **Bekapcsolás**.
 2. Bal oldalt megjelenik az **Események** menü.
-3. **Események → Beállítások** → *Az eseményoldal nyelve*. Hagyd **Automatikus** beállításon. Az oldal a Polylang bővítménnyel háromnyelvű (EN/HU/FR), így a magyar oldalon magyarul jelennek meg a dátumok és a gombok („2027. január 5., kedd”, „Jelentkezés”), az angolon angolul. Ha mindenhol magyar feliratokat szeretnél, válaszd a **Magyar** lehetőséget.
+3. **Események → Beállítások** → *Az eseményoldal nyelve*. Hagyd **Automatikus** beállításon. Az oldal a Polylang bővítménnyel háromnyelvű (EN/HU/FR), így a magyar oldalon magyarul jelennek meg a dátumok és a gombok („2027. január 5., kedd”, „Jelentkezés”), az angolon angolul. A francia oldalon franciául („mardi 5 janvier 2027”, „Inscription”). Ha mindenhol ugyanazt a nyelvet szeretnéd, válaszd ki itt. Az esemény saját oldala is a látogató nyelvén jelenik meg, ha a listából érkezik.
 
 ## 2. Az „Events” oldal és a menüpont (egyszer)
 

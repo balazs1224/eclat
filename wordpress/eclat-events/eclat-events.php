@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Éclat Events
  * Description: Események (champagne-kóstolók, rendezvények) kezelése és megjelenítése. Shortcode: [eclat_events]
- * Version:     1.2.2
+ * Version:     1.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: eclat-events
@@ -10,11 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ECLAT_EVENTS_VERSION = '1.2.2';
+const ECLAT_EVENTS_VERSION = '1.3.0';
 const ECLAT_EVENTS_TYPE    = 'eclat_event';
 
 /* -------------------------------------------------------------------------
- * Strings: Hungarian when the (user/site) locale is Hungarian, English otherwise.
+ * Strings: Hungarian / French / English. Admin screens follow the user's locale (HU or EN);
+ * the front end follows the visitor's language (Polylang) or the setting.
  * ---------------------------------------------------------------------- */
 
 function eclat_events_t( $key, $admin = false ) {
@@ -52,14 +53,63 @@ function eclat_events_t( $key, $admin = false ) {
 		'lang_auto'  => array( 'Automatikus (a webhely nyelve)', 'Automatic (site language)' ),
 		'usage'      => array( 'Az eseménylistát a [eclat_events] shortcode jeleníti meg bármelyik oldalon (Divi: Szöveg vagy Kód modul).', 'The [eclat_events] shortcode shows the event list on any page (Divi: Text or Code module).' ),
 	);
-	$i = ( $admin ? 0 === strpos( get_user_locale(), 'hu' ) : eclat_events_is_hu() ) ? 0 : 1;
-	return isset( $strings[ $key ] ) ? $strings[ $key ][ $i ] : $key;
+	// Front-end texts in French (admin screens stay Hungarian / English).
+	static $fr = array(
+		'details'   => 'Détails',
+		'register'  => 'Inscription',
+		'past'      => 'Événements passés',
+		'empty'     => 'Aucun événement à venir pour le moment.',
+		'back'      => 'Retour aux événements',
+		'where'     => 'Lieu',
+		'is_past'   => 'Cet événement a déjà eu lieu.',
+		'admission' => 'Entrée',
+	);
+	if ( ! isset( $strings[ $key ] ) ) {
+		return $key;
+	}
+	if ( $admin ) {
+		return $strings[ $key ][ 0 === strpos( get_user_locale(), 'hu' ) ? 0 : 1 ];
+	}
+	$lang = eclat_events_lang();
+	if ( 'fr' === $lang && isset( $fr[ $key ] ) ) {
+		return $fr[ $key ];
+	}
+	return $strings[ $key ][ 'hu' === $lang ? 0 : 1 ];
 }
 
-/** Front-end language: the “Events › Settings” choice, or the site language when set to automatic. */
+/**
+ * Front-end language: 'hu', 'fr' or 'en'. On “Automatic” it is the visitor's Polylang language;
+ * event pages (not translated) get it from the ?ee_lang= the event list adds to its links.
+ */
+function eclat_events_lang() {
+	$setting = get_option( 'eclat_events_lang', 'auto' );
+	if ( 'auto' !== $setting ) {
+		return $setting;
+	}
+	if ( isset( $_GET['ee_lang'] ) && is_singular( ECLAT_EVENTS_TYPE ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- display only.
+		$lang = sanitize_key( wp_unslash( $_GET['ee_lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( in_array( $lang, array( 'hu', 'fr', 'en' ), true ) ) {
+			return $lang;
+		}
+	}
+	$locale = function_exists( 'pll_current_language' ) && pll_current_language() ? pll_current_language() : get_locale();
+	foreach ( array( 'hu', 'fr' ) as $lang ) {
+		if ( 0 === strpos( $locale, $lang ) ) {
+			return $lang;
+		}
+	}
+	return 'en';
+}
+
 function eclat_events_is_hu() {
-	$lang = get_option( 'eclat_events_lang', 'auto' );
-	return 'auto' === $lang ? 0 === strpos( get_locale(), 'hu' ) : 'hu' === $lang;
+	return 'hu' === eclat_events_lang();
+}
+
+/** Event link that keeps the visitor's language on the (untranslated) event page. */
+function eclat_events_link( $post_id ) {
+	$link = get_permalink( $post_id );
+	$lang = eclat_events_lang();
+	return 'en' === $lang ? $link : add_query_arg( 'ee_lang', $lang, $link );
 }
 
 /** Date text in the front-end language: “2027. január 5., kedd” / “Tuesday, 5 January 2027” (without weekday when $weekday is false). */
@@ -70,7 +120,14 @@ function eclat_events_date_text( $ts, $weekday = true ) {
 		$text   = gmdate( 'Y', $ts ) . '. ' . $months[ (int) gmdate( 'n', $ts ) - 1 ] . ' ' . gmdate( 'j', $ts ) . '.';
 		return $weekday ? $text . ', ' . $days[ (int) gmdate( 'w', $ts ) ] : $text;
 	}
-	return date_i18n( $weekday ? 'l, j F Y' : 'j F Y', $ts );
+	if ( 'fr' === eclat_events_lang() ) {
+		$months = array( 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre' );
+		$days   = array( 'dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi' );
+		$day    = gmdate( 'j', $ts );
+		$text   = ( '1' === $day ? '1er' : $day ) . ' ' . $months[ (int) gmdate( 'n', $ts ) - 1 ] . ' ' . gmdate( 'Y', $ts );
+		return $weekday ? $days[ (int) gmdate( 'w', $ts ) ] . ' ' . $text : $text;
+	}
+	return gmdate( $weekday ? 'l, j F Y' : 'j F Y', $ts );
 }
 
 /* -------------------------------------------------------------------------
@@ -303,11 +360,11 @@ function eclat_events_excerpt( $post ) {
 
 function eclat_events_page_url() {
 	$url = '';
-	foreach ( array( 'esemenyek', 'events', 'upcoming-events' ) as $slug ) {
+	foreach ( array( 'events', 'esemenyek', 'evenements', 'upcoming-events' ) as $slug ) {
 		$page = get_page_by_path( $slug );
 		if ( $page ) {
-			// Polylang (used on eclatwinetour.com): link to the events page in the current language.
-			$id  = function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID ) : 0;
+			// Polylang (used on eclatwinetour.com): link to the events page in the visitor's language.
+			$id  = function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID, eclat_events_lang() ) : 0;
 			$url = get_permalink( $id ? $id : $page );
 			break;
 		}
@@ -448,7 +505,7 @@ add_shortcode(
 			echo '<ol class="eclat-ev__list">';
 			foreach ( $upcoming->posts as $post ) {
 				$id    = $post->ID;
-				$link  = get_permalink( $id );
+				$link  = eclat_events_link( $id );
 				$title = get_the_title( $id );
 				echo '<li class="eclat-ev__item">';
 				echo '<div class="eclat-ev__body">';
@@ -483,7 +540,7 @@ add_shortcode(
 					printf(
 						'<li><span class="eclat-ev__past-date">%s</span><a href="%s">%s</a>%s</li>',
 						esc_html( eclat_events_date_text( eclat_events_timestamp( $post->ID ), false ) ),
-						esc_url( get_permalink( $post ) ),
+						esc_url( eclat_events_link( $post->ID ) ),
 						esc_html( get_the_title( $post ) ),
 						$venue ? '<span class="eclat-ev__past-venue">' . esc_html( $venue ) . '</span>' : ''
 					);
@@ -609,7 +666,7 @@ add_action(
 			array(
 				'default'           => 'auto',
 				'sanitize_callback' => function ( $v ) {
-					return in_array( $v, array( 'auto', 'hu', 'en' ), true ) ? $v : 'auto';
+					return in_array( $v, array( 'auto', 'hu', 'fr', 'en' ), true ) ? $v : 'auto';
 				},
 			)
 		);
@@ -632,7 +689,7 @@ add_action(
 				echo '<form method="post" action="options.php">';
 				settings_fields( 'eclat_events' );
 				echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="eclat_events_lang">' . esc_html( eclat_events_t( 'lang', true ) ) . '</label></th><td><select id="eclat_events_lang" name="eclat_events_lang">';
-				foreach ( array( 'auto' => eclat_events_t( 'lang_auto', true ), 'hu' => 'Magyar', 'en' => 'English' ) as $value => $label ) {
+				foreach ( array( 'auto' => eclat_events_t( 'lang_auto', true ), 'hu' => 'Magyar', 'fr' => 'Français', 'en' => 'English' ) as $value => $label ) {
 					printf( '<option value="%s"%s>%s</option>', esc_attr( $value ), selected( $lang, $value, false ), esc_html( $label ) );
 				}
 				echo '</select></td></tr></table>';
@@ -640,6 +697,56 @@ add_action(
 				submit_button();
 				echo '</form></div>';
 			}
+		);
+	}
+);
+
+/* -------------------------------------------------------------------------
+ * Polylang (free) has no REST support: let editors read/set a page's language
+ * and link its translations, so the events pages can be set up remotely.
+ * PUT /wp/v2/pages/<id>  { "eclat_pll": { "lang": "hu", "translations": { "en": 1, "hu": 2 } } }
+ * ---------------------------------------------------------------------- */
+
+add_action(
+	'rest_api_init',
+	function () {
+		if ( ! function_exists( 'pll_set_post_language' ) || ! function_exists( 'pll_save_post_translations' ) ) {
+			return;
+		}
+		register_rest_field(
+			'page',
+			'eclat_pll',
+			array(
+				'get_callback'    => function ( $page ) {
+					return array(
+						'lang'         => pll_get_post_language( $page['id'] ),
+						'translations' => pll_get_post_translations( $page['id'] ),
+					);
+				},
+				'update_callback' => function ( $value, $post ) {
+					if ( ! is_array( $value ) ) {
+						return true;
+					}
+					if ( ! empty( $value['lang'] ) ) {
+						pll_set_post_language( $post->ID, sanitize_key( $value['lang'] ) );
+					}
+					if ( ! empty( $value['translations'] ) && is_array( $value['translations'] ) ) {
+						$ids = array();
+						foreach ( $value['translations'] as $lang => $id ) {
+							$id = absint( $id );
+							if ( $id && current_user_can( 'edit_post', $id ) ) {
+								$ids[ sanitize_key( $lang ) ] = $id;
+							}
+						}
+						pll_save_post_translations( $ids );
+					}
+					return true;
+				},
+				'schema'          => array(
+					'type'    => 'object',
+					'context' => array( 'edit' ),
+				),
+			)
 		);
 	}
 );
