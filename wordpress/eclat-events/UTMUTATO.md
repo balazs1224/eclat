@@ -1,6 +1,10 @@
 # Éclat Events: útmutató
 
-Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy „Események” menüt a WordPress adminban. Az ott felvett események egy közös oldalon jelennek meg, az oldal arculatában: Parisienne kézírásos betűk, mélyzöld és arany színek, a képek mögött eltolt arany blokk.
+Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy „Események” menüt a WordPress adminban. Az ott felvett események egy közös oldalon jelennek meg, ugyanabban a stílusban, mint a „My Services” oldal sorai:
+- Parisienne kézírásos címek;
+- türkiz, nagybetűs dátumsor;
+- arany, lekerekített gombok;
+- a képek felváltva menta, illetve arany eltolt blokkon ülnek.
 
 - **Közelgő események:** képpel, dátummal, időponttal, helyszínnel, rövid leírással, „Részletek” és „Jelentkezés” gombbal.
 - **Eseményoldal:** minden eseménynek saját oldala van a részletes leírással, a belépővel és a jelentkezési gombbal.
@@ -13,19 +17,26 @@ Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy �
 
 1. WordPress admin → **Bővítmények → Új bővítmény → Bővítmény feltöltése** → válaszd ki az `eclat-events.zip` fájlt → **Telepítés most** → **Bekapcsolás**.
 2. Bal oldalt megjelenik az **Események** menü.
-3. **Események → Beállítások** → *Az eseményoldal nyelve*. Az oldal angol nyelvű, az események viszont magyarok. Ha az eseményoldalt magyarul szeretnéd, válaszd a **Magyar** lehetőséget. Ilyenkor a dátumok („2027. január 5.”) és a gombok („Részletek”, „Jelentkezés”) is magyarul jelennek meg.
+3. **Események → Beállítások** → *Az eseményoldal nyelve*. Hagyd **Automatikus** beállításon. Az oldal a Polylang bővítménnyel háromnyelvű (EN/HU/FR), így a magyar oldalon magyarul jelennek meg a dátumok és a gombok („2027. január 5., kedd”, „Jelentkezés”), az angolon angolul. Ha mindenhol magyar feliratokat szeretnél, válaszd a **Magyar** lehetőséget.
 
 ## 2. Az „Events” oldal és a menüpont (egyszer)
 
-1. **Oldalak → Új oldal**. Cím: például *Events* vagy *Upcoming Events*. Webcím: `events` vagy `esemenyek`. Ebből tudja a bővítmény, hova vezessen a „Vissza az eseményekhez” link.
-2. Divi Builderben: adj az oldalhoz egy **Szöveg** (vagy **Kód**) modult, és írd bele ezt az egy sort:
+1. **Fejléc a „My Services” oldalról.** Ugyanaz a türkiz színátmenetes fejléc, mint a szolgáltatások oldalán. Nyisd meg a **My Services** oldalt a Divi Builderben → a legfelső szakasz (a „My Services” feliratú) beállításainál válaszd a **Mentés a könyvtárba** lehetőséget, nevezd el például *Oldalfejléc*-nek.
+2. **Oldalak → Új oldal**. Cím: *Events* (a magyar változat: *Események*). Webcím: `events`, illetve `esemenyek`. Ebből tudja a bővítmény, hova vezessen a „Vissza az eseményekhez” link.
+3. Divi Builderben:
+   - **Első szakasz:** *Hozzáadás a könyvtárból* → *Oldalfejléc* → a feliratot írd át *Events*-re vagy *Események*-re.
+   - **Második szakasz:** egy **Szöveg** (vagy **Kód**) modul ezzel az egy sorral:
 
-   ```
-   [eclat_events]
-   ```
+     ```
+     [eclat_events title="Upcoming Events" subtitle="Champagne tastings & events"]
+     ```
 
-   Ha nem akarod megjeleníteni a korábbi eseményeket: `[eclat_events past="no"]`. Ha többet szeretnél mutatni belőlük (alapból 6): `[eclat_events past_limit="12"]`.
-3. **Megjelenés → Menük** → add hozzá az oldalt a főmenühöz, például a *Contact* elé → **Menü mentése**.
+     A magyar oldalon például: `[eclat_events title="Közelgő események" subtitle="Champagne-kóstolók és rendezvények"]`. A `title` a nagy, kézírásos cím, a `subtitle` alatta a türkiz, nagybetűs alcím. Mindkettő elhagyható.
+
+     Ha nem akarod megjeleníteni a korábbi eseményeket, add hozzá ezt: `past="no"`. Ha többet szeretnél mutatni belőlük (alapból 6): `past_limit="12"`.
+4. **Megjelenés → Menük** → add hozzá az oldalt a főmenühöz, például a *Contact* elé, és a magyar menüben a *Kapcsolat* elé → **Menü mentése**.
+
+**Polylang (többnyelvűség):** alapból minden esemény minden nyelvű eseményoldalon megjelenik. Ez a legegyszerűbb, mert elég egyszer felvenni őket. Ha nyelvenként külön eseményeket szeretnél: **Nyelvek → Beállítások → Egyedi bejegyzéstípusok** → pipáld be az **Események** típust. Ettől kezdve minden eseménynek nyelvet kell adni, és mindegyik csak a saját nyelvű oldalon jelenik meg.
 
 ## 3. Új esemény felvétele (minden alkalommal)
 
@@ -37,7 +48,7 @@ Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy �
 | Fő szövegmező | A részletes leírás (ez jelenik meg az esemény saját oldalán) |
 | **Esemény adatai** doboz | Dátum (kötelező), Kezdés, Vége, Helyszín neve, Cím, Belépő, Jelentkezési link, Gomb felirata |
 | Kivonat (jobb oldali panel) | 1–2 mondatos rövid leírás a listához. Ha üresen hagyod, a részletes leírás eleje jelenik meg. |
-| Kiemelt kép (jobb oldali panel) | Az esemény képe. **Fekvő, 16:9 arányú** kép mutat a legjobban (pl. 1600×900 px), ilyenek a Facebook-eseményborítók is. |
+| Kiemelt kép (jobb oldali panel) | Az esemény képe. A bővítmény nem vágja meg, így a plakátok felirata is megmarad. Egységes látványhoz fekvő, 16:9 arányú kép javasolt (pl. 1600×900 px), ilyenek a Facebook-eseményborítók is. |
 
 Végül: **Közzététel**.
 
@@ -84,6 +95,6 @@ Forrás: Facebook-esemény (https://facebook.com/events/s/champagne-kostolo/1171
 
 ## 5. Apróságok
 
-- **Bejegyzésadatok a Divi eseményoldalon:** ha a Divi a cím alatt a közzététel dátumát vagy a szerzőt is kiírja („by … | Dec 14, 2026”), az megtévesztő, mert nem az esemény dátuma. Kikapcsolása: **Divi → Témabeállítások → Elrendezés → Egyedi bejegyzés elrendezése → bejegyzés-információk** (szerző, dátum, kategóriák, megjegyzések kikapcsolása).
-- **Színek:** a színek az `assets/eclat-events.css` fájl elején, egy helyen állíthatók. Ha a Divi Egyéni CSS-be teszel felülírást, az is működik.
+- **Eseményoldal:** a bővítmény a Divi bejegyzés-információit (közzététel dátuma, szerző) automatikusan elrejti, mert az nem az esemény dátuma. Az esemény címe kézírásos, a kiemelt kép arany eltolt blokkot kap, mint a főoldalon.
+- **Színek:** az oldal saját színei (arany #E2AB2D, türkiz #71AAAD, menta, krém) az `assets/eclat-events.css` fájl elején, egy helyen állíthatók. Ha a Divi Egyéni CSS-be teszel felülírást, az is működik.
 - **Mobil:** mobilon a kép kerül felülre, alá a dátum, a cím és a gombok.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Éclat Events
  * Description: Események (champagne-kóstolók, rendezvények) kezelése és megjelenítése. Shortcode: [eclat_events]
- * Version:     1.0.0
+ * Version:     1.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: eclat-events
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ECLAT_EVENTS_VERSION = '1.0.0';
+const ECLAT_EVENTS_VERSION = '1.1.0';
 const ECLAT_EVENTS_TYPE    = 'eclat_event';
 
 /* -------------------------------------------------------------------------
@@ -43,7 +43,6 @@ function eclat_events_t( $key, $admin = false ) {
 		'past'       => array( 'Korábbi események', 'Past events' ),
 		'empty'      => array( 'Jelenleg nincs meghirdetett közelgő esemény.', 'There are no upcoming events at the moment.' ),
 		'back'       => array( 'Vissza az eseményekhez', 'Back to events' ),
-		'when'       => array( 'Időpont', 'When' ),
 		'where'      => array( 'Helyszín', 'Where' ),
 		'is_past'    => array( 'Ez az esemény már lezajlott.', 'This event has already taken place.' ),
 		'price'      => array( 'Belépő (nem kötelező)', 'Admission (optional)' ),
@@ -63,14 +62,15 @@ function eclat_events_is_hu() {
 	return 'auto' === $lang ? 0 === strpos( get_locale(), 'hu' ) : 'hu' === $lang;
 }
 
-/** Date text in the front-end language: “2027. január 5.” / “5 January 2027”; $month_only: “2027. január” / “January 2027”. */
-function eclat_events_date_text( $ts, $month_only = false ) {
+/** Date text in the front-end language: “2027. január 5., kedd” / “Tuesday, 5 January 2027” (without weekday when $weekday is false). */
+function eclat_events_date_text( $ts, $weekday = true ) {
 	if ( eclat_events_is_hu() ) {
 		$months = array( 'január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december' );
-		$text   = gmdate( 'Y', $ts ) . '. ' . $months[ (int) gmdate( 'n', $ts ) - 1 ];
-		return $month_only ? $text : $text . ' ' . gmdate( 'j', $ts ) . '.';
+		$days   = array( 'vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat' );
+		$text   = gmdate( 'Y', $ts ) . '. ' . $months[ (int) gmdate( 'n', $ts ) - 1 ] . ' ' . gmdate( 'j', $ts ) . '.';
+		return $weekday ? $text . ', ' . $days[ (int) gmdate( 'w', $ts ) ] : $text;
 	}
-	return date_i18n( $month_only ? 'F Y' : 'j F Y', $ts );
+	return date_i18n( $weekday ? 'l, j F Y' : 'j F Y', $ts );
 }
 
 /* -------------------------------------------------------------------------
@@ -218,7 +218,7 @@ add_action(
 	'manage_' . ECLAT_EVENTS_TYPE . '_posts_custom_column',
 	function ( $col, $post_id ) {
 		if ( 'eclat_date' === $col ) {
-			echo esc_html( eclat_events_format_when( $post_id ) );
+			echo esc_html( eclat_events_format_when( $post_id, false ) );
 		} elseif ( 'eclat_venue' === $col ) {
 			echo esc_html( eclat_events_get( $post_id, 'venue' ) );
 		} elseif ( 'eclat_status' === $col ) {
@@ -261,16 +261,16 @@ function eclat_events_timestamp( $post_id ) {
 	return $date ? strtotime( $date . ' 12:00:00 UTC' ) : 0;
 }
 
-function eclat_events_format_when( $post_id ) {
+function eclat_events_format_when( $post_id, $weekday = true, $sep = ', ' ) {
 	$ts = eclat_events_timestamp( $post_id );
 	if ( ! $ts ) {
 		return '';
 	}
-	$out   = eclat_events_date_text( $ts );
+	$out   = eclat_events_date_text( $ts, $weekday );
 	$start = eclat_events_get( $post_id, 'time_start' );
 	$end   = eclat_events_get( $post_id, 'time_end' );
 	if ( $start ) {
-		$out .= ', ' . $start . ( $end ? '–' . $end : '' );
+		$out .= $sep . $start . ( $end ? '–' . $end : '' );
 	}
 	return $out;
 }
@@ -284,7 +284,9 @@ function eclat_events_page_url() {
 	foreach ( array( 'esemenyek', 'events', 'upcoming-events' ) as $slug ) {
 		$page = get_page_by_path( $slug );
 		if ( $page ) {
-			$url = get_permalink( $page );
+			// Polylang (used on eclatwinetour.com): link to the events page in the current language.
+			$id  = function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID ) : 0;
+			$url = get_permalink( $id ? $id : $page );
 			break;
 		}
 	}
@@ -307,7 +309,7 @@ function eclat_events_cta( $post_id, $class = 'eclat-ev__btn' ) {
 }
 
 /* -------------------------------------------------------------------------
- * Shortcode: [eclat_events past="yes" past_limit="6" limit="-1"]
+ * Shortcode: [eclat_events title="" subtitle="" past="yes" past_limit="6" limit="-1"]
  * ---------------------------------------------------------------------- */
 
 function eclat_events_query( $past, $limit ) {
@@ -332,17 +334,19 @@ function eclat_events_query( $past, $limit ) {
 	);
 }
 
-function eclat_events_date_block( $post_id ) {
-	$ts = eclat_events_timestamp( $post_id );
-	if ( ! $ts ) {
-		return '';
+/** Venue / address / admission lines shared by the list and the single page. */
+function eclat_events_facts( $post_id ) {
+	$venue = eclat_events_get( $post_id, 'venue' );
+	$addr  = eclat_events_get( $post_id, 'address' );
+	$price = eclat_events_get( $post_id, 'price' );
+	$out   = '';
+	if ( $venue || $addr ) {
+		$out .= '<li><span class="eclat-ev__label">' . esc_html( eclat_events_t( 'where' ) ) . '</span> ' . esc_html( implode( ', ', array_filter( array( $venue, $addr ) ) ) ) . '</li>';
 	}
-	return sprintf(
-		'<time class="eclat-ev__date" datetime="%s"><span class="eclat-ev__day">%s</span><span class="eclat-ev__month">%s</span></time>',
-		esc_attr( eclat_events_get( $post_id, 'date' ) ),
-		esc_html( date_i18n( 'j', $ts ) ),
-		esc_html( eclat_events_date_text( $ts, true ) )
-	);
+	if ( $price ) {
+		$out .= '<li><span class="eclat-ev__label">' . esc_html( eclat_events_t( 'admission' ) ) . '</span> ' . esc_html( $price ) . '</li>';
+	}
+	return $out ? '<ul class="eclat-ev__facts">' . $out . '</ul>' : '';
 }
 
 add_shortcode(
@@ -353,6 +357,8 @@ add_shortcode(
 				'limit'      => -1,
 				'past'       => 'yes',
 				'past_limit' => 6,
+				'title'      => '',
+				'subtitle'   => '',
 			),
 			$atts,
 			'eclat_events'
@@ -362,33 +368,42 @@ add_shortcode(
 		ob_start();
 		echo '<div class="eclat-ev">';
 
+		if ( $atts['title'] || $atts['subtitle'] ) {
+			echo '<header class="eclat-ev__intro">';
+			if ( $atts['title'] ) {
+				echo '<h2 class="eclat-ev__heading">' . esc_html( $atts['title'] ) . '</h2>';
+			}
+			if ( $atts['subtitle'] ) {
+				echo '<p class="eclat-ev__subheading">' . esc_html( $atts['subtitle'] ) . '</p>';
+			}
+			echo '</header>';
+		}
+
 		$upcoming = eclat_events_query( false, $atts['limit'] );
 		if ( $upcoming->have_posts() ) {
 			echo '<ol class="eclat-ev__list">';
 			foreach ( $upcoming->posts as $post ) {
 				$id    = $post->ID;
 				$link  = get_permalink( $id );
-				$venue = eclat_events_get( $id, 'venue' );
-				$addr  = eclat_events_get( $id, 'address' );
-				$time  = eclat_events_get( $id, 'time_start' );
-				$end   = eclat_events_get( $id, 'time_end' );
+				$title = get_the_title( $id );
 				echo '<li class="eclat-ev__item">';
-				if ( has_post_thumbnail( $id ) ) {
-					echo '<a class="eclat-ev__media" href="' . esc_url( $link ) . '" tabindex="-1" aria-hidden="true">';
-					echo get_the_post_thumbnail( $id, 'large', array( 'class' => 'eclat-ev__img', 'alt' => '', 'sizes' => '(min-width: 900px) 55vw, 100vw' ) );
-					echo '</a>';
-				}
 				echo '<div class="eclat-ev__body">';
-				echo eclat_events_date_block( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
-				echo '<h3 class="eclat-ev__title"><a href="' . esc_url( $link ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
-				$meta = array_filter( array( $time ? $time . ( $end ? '–' . $end : '' ) : '', $venue, $addr ) );
-				if ( $meta ) {
-					echo '<p class="eclat-ev__meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>';
+				echo '<h3 class="eclat-ev__title"><a href="' . esc_url( $link ) . '">' . esc_html( $title ) . '</a></h3>';
+				if ( eclat_events_timestamp( $id ) ) {
+					echo '<p class="eclat-ev__when"><time datetime="' . esc_attr( eclat_events_get( $id, 'date' ) ) . '">' . esc_html( eclat_events_format_when( $id, true, ' · ' ) ) . '</time></p>';
 				}
+				echo eclat_events_facts( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
 				echo '<p class="eclat-ev__excerpt">' . esc_html( eclat_events_excerpt( $post ) ) . '</p>';
-				echo '<p class="eclat-ev__actions"><a class="eclat-ev__more" href="' . esc_url( $link ) . '">' . esc_html( eclat_events_t( 'details' ) ) . '<span class="screen-reader-text">: ' . esc_html( get_the_title( $id ) ) . '</span></a>';
-				echo eclat_events_cta( $id, 'eclat-ev__link' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
-				echo '</p></div></li>';
+				echo '<p class="eclat-ev__actions">';
+				echo eclat_events_cta( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
+				echo '<a class="eclat-ev__btn eclat-ev__btn--ghost" href="' . esc_url( $link ) . '">' . esc_html( eclat_events_t( 'details' ) ) . '<span class="screen-reader-text">: ' . esc_html( $title ) . '</span></a>';
+				echo '</p></div>';
+				if ( has_post_thumbnail( $id ) ) {
+					echo '<div class="eclat-ev__media"><a href="' . esc_url( $link ) . '" tabindex="-1" aria-hidden="true">';
+					echo get_the_post_thumbnail( $id, 'large', array( 'class' => 'eclat-ev__img', 'alt' => '', 'sizes' => '(min-width: 980px) 510px, 100vw' ) );
+					echo '</a></div>';
+				}
+				echo '</li>';
 			}
 			echo '</ol>';
 		} else {
@@ -398,12 +413,12 @@ add_shortcode(
 		if ( 'yes' === $atts['past'] ) {
 			$past = eclat_events_query( true, $atts['past_limit'] );
 			if ( $past->have_posts() ) {
-				echo '<section class="eclat-ev__past"><h2 class="eclat-ev__past-title">' . esc_html( eclat_events_t( 'past' ) ) . '</h2><ul>';
+				echo '<section class="eclat-ev__past"><h2 class="eclat-ev__heading">' . esc_html( eclat_events_t( 'past' ) ) . '</h2><ul>';
 				foreach ( $past->posts as $post ) {
 					$venue = eclat_events_get( $post->ID, 'venue' );
 					printf(
 						'<li><span class="eclat-ev__past-date">%s</span><a href="%s">%s</a>%s</li>',
-						esc_html( eclat_events_date_text( eclat_events_timestamp( $post->ID ) ) ),
+						esc_html( eclat_events_date_text( eclat_events_timestamp( $post->ID ), false ) ),
 						esc_url( get_permalink( $post ) ),
 						esc_html( get_the_title( $post ) ),
 						$venue ? '<span class="eclat-ev__past-venue">' . esc_html( $venue ) . '</span>' : ''
@@ -428,26 +443,16 @@ add_filter(
 		if ( ! is_singular( ECLAT_EVENTS_TYPE ) || ! is_main_query() || get_the_ID() !== get_queried_object_id() ) {
 			return $content;
 		}
-		wp_enqueue_style( 'eclat-events' );
-		$id    = get_the_ID();
-		$venue = eclat_events_get( $id, 'venue' );
-		$addr  = eclat_events_get( $id, 'address' );
+		$id = get_the_ID();
 
-		$panel = '<aside class="eclat-ev-single"><dl class="eclat-ev-single__facts">';
+		$panel = '<aside class="eclat-ev-single">';
 		if ( eclat_events_timestamp( $id ) ) {
-			$panel .= '<div><dt>' . esc_html( eclat_events_t( 'when' ) ) . '</dt><dd>' . esc_html( eclat_events_format_when( $id ) ) . '</dd></div>';
+			$panel .= '<p class="eclat-ev__when">' . esc_html( eclat_events_format_when( $id, true, ' · ' ) ) . '</p>';
 		}
-		if ( $venue || $addr ) {
-			$panel .= '<div><dt>' . esc_html( eclat_events_t( 'where' ) ) . '</dt><dd>' . esc_html( $venue ) . ( $venue && $addr ? '<br>' : '' ) . esc_html( $addr ) . '</dd></div>';
-		}
-		$price = eclat_events_get( $id, 'price' );
-		if ( $price ) {
-			$panel .= '<div><dt>' . esc_html( eclat_events_t( 'admission' ) ) . '</dt><dd>' . esc_html( $price ) . '</dd></div>';
-		}
-		$panel .= '</dl>';
+		$panel .= eclat_events_facts( $id );
 		$panel .= eclat_events_is_past( $id )
 			? '<p class="eclat-ev-single__note">' . esc_html( eclat_events_t( 'is_past' ) ) . '</p>'
-			: eclat_events_cta( $id );
+			: '<p class="eclat-ev__actions">' . eclat_events_cta( $id ) . '</p>';
 		$panel .= '</aside>';
 
 		$footer = '';
@@ -472,9 +477,13 @@ add_filter(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		// Parisienne is the script face of the Éclat Wine Tour headings.
-		wp_register_style( 'eclat-events-font', 'https://fonts.googleapis.com/css2?family=Parisienne&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+		// Parisienne (script headings) and Noto Sans (buttons), as on eclatwinetour.com.
+		wp_register_style( 'eclat-events-font', 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700&family=Parisienne&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		wp_register_style( 'eclat-events', plugins_url( 'assets/eclat-events.css', __FILE__ ), array( 'eclat-events-font' ), ECLAT_EVENTS_VERSION );
+		$post = get_post();
+		if ( is_singular( ECLAT_EVENTS_TYPE ) || ( is_singular() && $post && has_shortcode( $post->post_content, 'eclat_events' ) ) ) {
+			wp_enqueue_style( 'eclat-events' );
+		}
 	}
 );
 

@@ -1,17 +1,20 @@
-/* Éclat Events — styled after eclatwinetour.com (Divi):
-   Parisienne script accents, deep green, champagne gold, champagne-cream panels.
-   Body text and headings inherit the theme. All colours are tokens below. */
+/* Éclat Events — matches eclatwinetour.com (Divi), measured from the live "My Services" page:
+   Parisienne 50px/700 #333 headings, teal uppercase subheads, Roboto 17/34 #666 body (inherited),
+   gold pill buttons, images on a mint 20px offset or a gold-tinted panel with a gold 10px offset. */
 .eclat-ev,
 .eclat-ev-single,
 .eclat-ev-single__cta,
-.eclat-ev-single__back {
-	--ee-ink: #333;                       /* Divi heading colour */
-	--ee-text: #666;                      /* Divi body colour */
-	--ee-green: #18513a;                  /* script headings, labels — 9.6:1 on white */
-	--ee-gold: #e2ab2d;                   /* buttons, lines, image offset — decorative only */
-	--ee-cream: rgba(248, 239, 224, .55); /* the header's champagne cream */
-	--ee-script: "Parisienne", cursive;
-	--ee-gap: clamp(3rem, 7vw, 6.5rem);
+.eclat-ev-single__back,
+.single-eclat_event {
+	--ee-ink: #333;                           /* Divi headings */
+	--ee-text: #666;                          /* Divi body text */
+	--ee-teal: #71aaad;                       /* subheadings ("PERSONALIZED CHAMPAGNE TOURS…") */
+	--ee-mint: rgba(119, 221, 204, .68);      /* image offset block */
+	--ee-gold: #e2ab2d;                       /* buttons, image offset block, footer */
+	--ee-gold-tint: rgba(226, 171, 45, .2);   /* panel behind images */
+	--ee-cream: #f8efe0;                      /* header / about-me panel */
+	--ee-script: "Parisienne", handwriting, cursive;
+	--ee-button: "Noto Sans", Helvetica, Arial, Lucida, sans-serif;
 	--ee-ease: cubic-bezier(.22, .61, .36, 1);
 }
 
@@ -25,209 +28,206 @@
 	white-space: nowrap;
 }
 
-/* ---- Upcoming: editorial rows, image and text alternate sides ---- */
+/* ---- Headings in the site's script style ---- */
+
+.eclat-ev__intro { text-align: center; max-width: 52rem; margin: 0 auto 4.5rem; }
+
+.eclat-ev .eclat-ev__heading,
+.eclat-ev .eclat-ev__title,
+.single-eclat_event h1.entry-title {
+	font-family: var(--ee-script) !important;
+	font-weight: 700 !important;
+	color: var(--ee-ink) !important;
+	line-height: 1.25 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+}
+.eclat-ev .eclat-ev__heading { font-size: clamp(2.4rem, 4.5vw, 3.125rem) !important; margin: 0 0 .5rem; padding: 0; }
+.eclat-ev .eclat-ev__title { font-size: clamp(2.3rem, 4vw, 3.125rem) !important; margin: 0 0 .75rem; padding: 0; }
+.single-eclat_event h1.entry-title { font-size: clamp(2.6rem, 5vw, 3.5rem) !important; }
+.eclat-ev__title a { color: inherit !important; text-decoration: none; }
+
+.eclat-ev__subheading,
+.eclat-ev__when {
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--ee-teal);
+	margin: 0 0 1.1rem;
+	padding: 0;
+}
+.eclat-ev__subheading { font-size: 22px; line-height: 1.5; }
+.eclat-ev__when { font-size: 17px; line-height: 1.6; }
+
+/* ---- Upcoming: rows like "My Services" — text | image, then image | text ---- */
 
 .eclat-ev__list {
 	list-style: none !important;
 	margin: 0 !important;
-	padding: 1rem 0 0 !important;
-	display: grid;
-	gap: var(--ee-gap);
+	padding: 0 !important;
 }
 
 .eclat-ev__item {
 	display: grid;
-	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: center;
-	gap: clamp(2rem, 5vw, 4.5rem);
-	margin: 0;
+	column-gap: 5.5%;
+	margin: 0 0 clamp(4rem, 9vw, 7.5rem) !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+.eclat-ev__item:last-child { margin-bottom: 0 !important; }
+.eclat-ev__item:not(:has(.eclat-ev__media)) { grid-template-columns: minmax(0, 1fr); max-width: 40rem; }
+
+.eclat-ev__facts {
+	list-style: none !important;
+	margin: 0 0 1.1rem !important;
+	padding: 0 !important;
+}
+.eclat-ev__facts li {
+	display: grid;
+	grid-template-columns: 6.25rem minmax(0, 1fr);
+	align-items: baseline;
+	margin: 0 0 .35rem;
 	padding: 0;
+	font-weight: 700;
+	color: rgba(0, 0, 0, .7);   /* the services page's list items */
+	line-height: 1.6;
 }
-.eclat-ev__item:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.eclat-ev__item:nth-child(even) .eclat-ev__media { order: 2; }
-.eclat-ev__item:not(:has(.eclat-ev__media)) { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
+.eclat-ev__label {
+	color: var(--ee-teal);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	font-size: .82em;
+}
 
-/* The site's signature: a photo resting on an offset gold block. */
+.eclat-ev__excerpt { margin: 0 0 1.75rem; padding: 0; }
+
+/* Odd rows: image on the right, resting on the mint block. */
 .eclat-ev__media {
-	display: block;
 	position: relative;
-	aspect-ratio: 16 / 9; /* event covers (Facebook, posters) are usually 16:9 */
-	border-radius: 3px;
-	box-shadow: 12px 12px 0 0 var(--ee-gold);
-	overflow: hidden;
-	transition: box-shadow .9s var(--ee-ease);
+	margin-right: 20px;   /* room for the offset block */
 }
-.eclat-ev__item:nth-child(even) .eclat-ev__media { box-shadow: -12px 12px 0 0 var(--ee-gold); }
-.eclat-ev__item:hover .eclat-ev__media { box-shadow: 18px 18px 0 0 var(--ee-gold); }
-.eclat-ev__item:nth-child(even):hover .eclat-ev__media { box-shadow: -18px 18px 0 0 var(--ee-gold); }
-
+.eclat-ev__media a { display: block; }
 .eclat-ev__img {
 	display: block;
 	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	transition: transform 1.6s var(--ee-ease);
-}
-.eclat-ev__item:hover .eclat-ev__img { transform: scale(1.04); }
-
-.eclat-ev__body { max-width: 30rem; }
-
-.eclat-ev__date {
-	display: flex;
-	align-items: baseline;
-	gap: .9rem;
-	margin-bottom: .9rem;
-	color: var(--ee-green);
-}
-.eclat-ev__day {
-	font-family: var(--ee-script);
-	font-size: clamp(3.5rem, 6vw, 4.75rem);
-	line-height: 1;
-}
-.eclat-ev__month {
-	font-size: .78rem;
-	font-weight: 600;
-	letter-spacing: .18em;
-	text-transform: uppercase;
+	height: auto;
+	box-shadow: 20px 20px 0 0 var(--ee-mint);
+	transition: transform 1.2s var(--ee-ease), box-shadow 1.2s var(--ee-ease);
 }
 
-.eclat-ev__title {
-	margin: 0 0 .6rem;
-	padding: 0;
-	font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-	line-height: 1.25;
+/* Even rows: image on the left inside a gold-tinted panel, gold offset — like "Éclat Wine Tasting". */
+.eclat-ev__item:nth-child(even) .eclat-ev__media {
+	order: -1;
+	margin-right: 0;
+	padding: 10px 0 50px 50px;
+	background: var(--ee-gold-tint);
 }
-.eclat-ev__title a { color: var(--ee-ink); text-decoration: none; }
-.eclat-ev__title a:hover { color: var(--ee-green); }
-
-.eclat-ev__meta {
-	margin: 0 0 1rem;
-	padding: 0;
-	font-size: .92em;
-	color: var(--ee-text);
-}
-.eclat-ev__meta::before {
-	content: "";
-	display: block;
-	width: 3rem;
-	height: 2px;
-	margin-bottom: .9rem;
-	background: var(--ee-gold);
+.eclat-ev__item:nth-child(even) .eclat-ev__img {
+	border-radius: 3px;
+	box-shadow: 10px 10px 0 0 var(--ee-gold);
+	width: calc(100% - 46px);
 }
 
-.eclat-ev__excerpt { margin: 0 0 1.6rem; padding: 0; }
+.eclat-ev__item:hover .eclat-ev__img { transform: translate(-4px, -4px); }
+
+/* ---- Buttons: the site's gold pills ---- */
 
 .eclat-ev__actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 1rem 1.75rem;
+	gap: 1rem 1.25rem;
 	margin: 0;
 	padding: 0;
 }
 
-/* Buttons echo the site: rounded, gold-bordered. */
-.eclat-ev__link,
 .eclat-ev__btn {
 	display: inline-block;
-	padding: .75em 1.9em;
+	padding: .3em 1.15em;
 	border: 2px solid var(--ee-gold);
 	border-radius: 100px;
-	background: transparent;
-	color: var(--ee-green) !important;
-	font-size: .82rem;
-	font-weight: 600;
-	letter-spacing: .12em;
+	background: var(--ee-gold);
+	color: #fff !important;
+	font-family: var(--ee-button);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.7;
 	text-transform: uppercase;
-	text-decoration: none;
-	line-height: 1.4;
-	transition: background-color .4s var(--ee-ease), color .4s var(--ee-ease);
+	text-decoration: none !important;
+	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, .3);
+	transition: background-color .3s ease, color .3s ease, box-shadow .3s ease;
 }
-.eclat-ev__link:hover { background: var(--ee-gold); color: #1f1a10 !important; }
-.eclat-ev__btn { background: var(--ee-gold); color: #1f1a10 !important; }
-.eclat-ev__btn:hover { background: transparent; color: var(--ee-green) !important; }
+.eclat-ev__btn:hover { background: #d29b1f; border-color: #d29b1f; box-shadow: 0 8px 14px -6px rgba(0, 0, 0, .3); }
 
-.eclat-ev__more,
-.eclat-ev-single__back a {
-	font-size: .82rem;
-	font-weight: 600;
-	letter-spacing: .12em;
-	text-transform: uppercase;
-	color: var(--ee-ink);
-	text-decoration: none;
-	padding-bottom: .25rem;
-	background: linear-gradient(var(--ee-gold), var(--ee-gold)) left bottom / 100% 2px no-repeat;
-	transition: background-size .6s var(--ee-ease);
+.eclat-ev__btn--ghost {
+	background: transparent;
+	color: var(--ee-ink) !important;
+	box-shadow: none;
 }
-.eclat-ev__more:hover,
-.eclat-ev-single__back a:hover { background-size: 35% 2px; }
+.eclat-ev__btn--ghost:hover { background: var(--ee-gold); border-color: var(--ee-gold); color: #fff !important; box-shadow: none; }
 
 .eclat-ev__empty {
 	font-family: var(--ee-script);
-	font-size: 2rem;
-	color: var(--ee-green);
+	font-size: 2.2rem;
+	font-weight: 700;
+	color: var(--ee-ink);
+	text-align: center;
 }
 
-/* ---- Past events: a quiet list on champagne cream, no images ---- */
+/* ---- Past events: centred script heading, list on the cream panel ---- */
 
 .eclat-ev__past {
-	margin-top: calc(var(--ee-gap) * 1.2);
-	padding: clamp(1.75rem, 4vw, 3rem);
+	margin-top: clamp(5rem, 10vw, 8rem);
+	text-align: center;
+}
+.eclat-ev__past ul {
+	list-style: none !important;
+	margin: 1.5rem auto 0 !important;
+	padding: 1.25rem 2.5rem !important;
+	max-width: 52rem;
 	background: var(--ee-cream);
-	border-radius: 3px;
+	text-align: left;
 }
-.eclat-ev__past-title {
-	font-family: var(--ee-script) !important;
-	font-size: clamp(2.2rem, 4vw, 3rem) !important;
-	font-weight: 400 !important;
-	line-height: 1.2 !important;
-	color: var(--ee-green) !important;
-	margin: 0 0 1rem;
-	padding: 0;
-}
-.eclat-ev__past ul { list-style: none !important; margin: 0 !important; padding: 0 !important; }
 .eclat-ev__past li {
 	display: grid;
 	grid-template-columns: auto 1fr auto;
-	gap: 1rem 2.5rem;
+	gap: .25rem 2.5rem;
+	margin: 0;
 	padding: .9rem 0;
-	border-bottom: 1px solid rgba(24, 81, 58, .12);
-	color: var(--ee-text);
+	border-bottom: 1px solid rgba(226, 171, 45, .35);
+	list-style: none !important;
 }
 .eclat-ev__past li:last-child { border-bottom: 0; }
-.eclat-ev__past a { color: var(--ee-ink); text-decoration: none; }
-.eclat-ev__past a:hover { color: var(--ee-green); }
-.eclat-ev__past-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eclat-ev__past-date { white-space: nowrap; color: var(--ee-teal); font-weight: 700; }
+.eclat-ev__past a { color: var(--ee-ink); font-weight: 500; text-decoration: none; }
+.eclat-ev__past a:hover { color: var(--ee-gold); }
 
 /* ---- Single event page ---- */
 
+.single-eclat_event .post-meta { display: none !important; } /* publish date ≠ event date */
+
+.single-eclat_event .et_post_meta_wrapper img {
+	border-radius: 3px !important;
+	box-shadow: 10px 10px 0 0 var(--ee-gold);
+}
+.single-eclat_event .et_post_meta_wrapper img { margin-bottom: 2.5rem; }
+
 .eclat-ev-single {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1.25rem 3rem;
+	box-sizing: border-box;
 	margin-top: 0;
 	margin-bottom: 2.5rem;
-	padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+	padding: 1.75rem 2rem 2rem;
 	background: var(--ee-cream);
-	border-left: 3px solid var(--ee-gold);
 	border-radius: 3px;
 }
-.eclat-ev-single__facts { display: flex; flex-wrap: wrap; gap: 1rem 2.75rem; margin: 0; padding: 0; }
-.eclat-ev-single__facts dt {
-	font-size: .72rem;
-	font-weight: 600;
-	letter-spacing: .18em;
-	text-transform: uppercase;
-	color: var(--ee-green);
-	margin: 0 0 .3rem;
-}
-.eclat-ev-single__facts dd { margin: 0; color: var(--ee-ink); max-width: 22rem; }
-.eclat-ev-single__note { margin: 0; font-style: italic; color: var(--ee-text); }
-
+.eclat-ev-single .eclat-ev__when { margin-bottom: .8rem; }
+.eclat-ev-single__note { margin: 0; font-style: italic; }
 .eclat-ev-single__cta { margin-top: 2.5rem; margin-bottom: 1rem; }
-.eclat-ev-single__back { margin-top: 1rem; margin-bottom: 0; }
+.eclat-ev-single__back { margin-top: 1.25rem; margin-bottom: 0; }
+.eclat-ev-single__back a { color: var(--ee-teal); font-weight: 700; text-decoration: none; }
+.eclat-ev-single__back a:hover { color: var(--ee-gold); }
 
 /* ---- Focus & motion ---- */
 
@@ -235,29 +235,27 @@
 .eclat-ev-single a:focus-visible,
 .eclat-ev-single__cta a:focus-visible,
 .eclat-ev-single__back a:focus-visible {
-	outline: 2px solid var(--ee-green);
+	outline: 2px solid var(--ee-ink);
 	outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.eclat-ev *,
-	.eclat-ev-single *,
-	.eclat-ev-single__cta *,
-	.eclat-ev-single__back * { transition: none !important; }
+	.eclat-ev-single * { transition: none !important; }
 	.eclat-ev__item:hover .eclat-ev__img { transform: none; }
 }
 
-/* ---- Mobile: image first, offset block kept small ---- */
+/* ---- Tablet & mobile (Divi stacks columns below 981px) ---- */
 
-@media (max-width: 767px) {
-	.eclat-ev__item,
-	.eclat-ev__item:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-	.eclat-ev__item:nth-child(even) .eclat-ev__media { order: 0; }
+@media (max-width: 980px) {
+	.eclat-ev__item { grid-template-columns: minmax(0, 1fr); row-gap: 2.25rem; }
 	.eclat-ev__media,
-	.eclat-ev__item:nth-child(even) .eclat-ev__media,
-	.eclat-ev__item:hover .eclat-ev__media,
-	.eclat-ev__item:nth-child(even):hover .eclat-ev__media { box-shadow: 8px 8px 0 0 var(--ee-gold); margin-right: 8px; }
-	.eclat-ev__past li { grid-template-columns: 1fr; gap: .15rem; }
-	.eclat-ev-single { display: block; }
-	.eclat-ev-single .eclat-ev__btn { margin-top: 1.25rem; }
+	.eclat-ev__item:nth-child(even) .eclat-ev__media { order: -1; }
+	.eclat-ev__past li { grid-template-columns: 1fr; gap: .1rem; }
+	.eclat-ev__past ul { padding: 1rem 1.5rem !important; }
+}
+@media (max-width: 480px) {
+	.eclat-ev__item:nth-child(even) .eclat-ev__media { padding: 10px 0 30px 24px; }
+	.eclat-ev__item:nth-child(even) .eclat-ev__img { width: calc(100% - 20px); }
+	.eclat-ev-single { padding: 1.25rem 1.25rem 1.5rem; }
 }
