@@ -31,7 +31,7 @@ Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy �
    A magyar oldalon például: `[eclat_events title="Közelgő események" subtitle="Champagne-kóstolók és rendezvények"]`.
 
    A bővítmény ekkor maga rendezi el az oldalt, mint a *My Services* oldalt: teljes szélességű fejlécképet tesz a tetejére, rá a `title` szövegét fehér, kézírásos betűkkel, alá a `subtitle`-t türkiz, nagybetűs alcímként. Az üres oldalsávot és a Divi sima oldalcímét elrejti.
-   - **Fejléckép:** alapból a *My Services* oldal kalászos képe. Másikat úgy választhatsz, hogy az oldalnak **kiemelt képet** adsz (fekvő, széles kép, pl. 1920×600 px).
+   - **Fejléckép:** alapból a napfényes szőlőhegyi terasz pezsgőspoharakkal. Másikat úgy választhatsz, hogy az oldalnak **kiemelt képet** adsz (fekvő, széles kép, pl. 1920×600 px).
    - Ha nem akarod megjeleníteni a korábbi eseményeket, add hozzá ezt: `past="no"`. Ha többet szeretnél mutatni belőlük (alapból 6): `past_limit="12"`.
    - Ha az oldalt mégis Divi Builderrel építed, a bővítmény nem nyúl az elrendezéshez. Ilyenkor tedd a sort egy **Szöveg** modulba, a fejlécet pedig a Divi adja.
 3. **Megjelenés → Menük** → add hozzá az oldalt a főmenühöz, például a *Contact* elé, és a magyar menüben a *Kapcsolat* elé → **Menü mentése**.

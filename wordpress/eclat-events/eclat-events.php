@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Éclat Events
  * Description: Események (champagne-kóstolók, rendezvények) kezelése és megjelenítése. Shortcode: [eclat_events]
- * Version:     1.3.0
+ * Version:     1.4.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: eclat-events
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ECLAT_EVENTS_VERSION = '1.3.0';
+const ECLAT_EVENTS_VERSION = '1.4.0';
 const ECLAT_EVENTS_TYPE    = 'eclat_event';
 
 /* -------------------------------------------------------------------------
@@ -482,11 +482,18 @@ add_shortcode(
 		$hero = 'yes' === $atts['hero'] || ( 'auto' === $atts['hero'] && eclat_events_is_listing_page() );
 		if ( $hero ) {
 			$page_id = get_queried_object_id();
+			// The page's featured image, or the bundled vineyard terrace photo.
 			$image   = get_the_post_thumbnail_url( $page_id, 'full' );
 			$image   = $image ? $image : plugins_url( 'assets/hero.jpg', __FILE__ );
 			$heading = $atts['title'] ? $atts['title'] : get_the_title( $page_id );
-			echo '<header class="eclat-ev__hero" style="background-image:url(' . esc_url( $image ) . ')"><h1 class="eclat-ev__hero-title">' . esc_html( $heading ) . '</h1></header>';
-			$atts['title'] = '';
+			echo '<header class="eclat-ev__hero" style="--ee-hero:url(&quot;' . esc_url( $image ) . '&quot;)"><div class="eclat-ev__hero-inner">';
+			echo '<h1 class="eclat-ev__hero-title">' . esc_html( $heading ) . '</h1>';
+			if ( $atts['subtitle'] ) {
+				echo '<span class="eclat-ev__hero-rule" aria-hidden="true"></span><p class="eclat-ev__hero-sub">' . esc_html( $atts['subtitle'] ) . '</p>';
+			}
+			echo '</div></header>';
+			$atts['title']    = '';
+			$atts['subtitle'] = '';
 		}
 
 		if ( $atts['title'] || $atts['subtitle'] ) {

@@ -43,31 +43,87 @@ body.eclat-events-page #main-content .container { padding-top: 0 !important; } /
 .eclat-events-page article.page { padding-bottom: 0; }
 body.eclat-events-page #left-area { padding-bottom: clamp(4rem, 8vw, 6.5rem); }
 
+/* Image header: sunlit vineyard terrace; the title sits on the soft sky on the left,
+   veiled in cream so it stays legible, and the photo fades into the page at the bottom. */
 .eclat-ev__hero {
+	--ee-veil: 251, 246, 238;
+	position: relative;
 	display: flex;
 	align-items: center;
-	justify-content: center;
 	box-sizing: border-box;
 	width: 100vw;
-	min-height: 388px;
-	margin: 0 0 clamp(3.5rem, 7vw, 5.5rem) calc(50% - 50vw);
-	padding: 195px 5% 115px;
-	background-color: var(--ee-cream);
-	background-position: 50% 50%;
-	background-size: cover;
-	text-align: center;
+	min-height: clamp(460px, 40vw, 600px);
+	margin: 0 0 clamp(3rem, 6vw, 5rem) calc(50% - 50vw);
+	padding: 110px 0 70px;
+	background: var(--ee-cream) var(--ee-hero) 62% 58% / cover no-repeat;
+	overflow: hidden;
+}
+.eclat-ev__hero::before,
+.eclat-ev__hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.eclat-ev__hero::before {
+	background: linear-gradient(90deg, rgba(var(--ee-veil), .94) 0%, rgba(var(--ee-veil), .78) 26%, rgba(var(--ee-veil), .3) 46%, rgba(var(--ee-veil), 0) 60%);
+}
+.eclat-ev__hero::after {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0) 78%, #fff 100%);
+}
+.eclat-ev__hero-inner {
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 80%;
+	max-width: 1080px;
+	margin: 0 auto;
+	text-align: left;
+	animation: ee-hero-in 1.1s var(--ee-ease) both;
 }
 .eclat-ev .eclat-ev__hero-title {
 	margin: 0 !important;
 	padding: 0 !important;
 	font-family: var(--ee-script) !important;
-	font-size: clamp(3.2rem, 6vw, 5.4rem) !important;
+	font-size: clamp(3.4rem, 6.2vw, 6rem) !important;
 	font-weight: 700 !important;
-	line-height: 1.1 !important;
+	line-height: 1.05 !important;
 	letter-spacing: 0 !important;
 	text-transform: none !important;
-	color: #fff !important;
-	text-shadow: 0 .1em .1em rgba(0, 0, 0, .8);
+	color: #3b2a1e !important;               /* warm espresso, from the photo's shadows */
+	text-shadow: 0 1px 22px rgba(255, 250, 240, .85);
+}
+.eclat-ev__hero-rule {
+	position: relative;
+	display: block;
+	width: 120px;
+	height: 1px;
+	margin: 1.4rem 0 1.15rem;
+	background: var(--ee-gold);
+}
+.eclat-ev__hero-rule::after {
+	content: "";
+	position: absolute;
+	top: -3px;
+	left: 50%;
+	width: 7px;
+	height: 7px;
+	background: var(--ee-gold);
+	transform: translateX(-50%) rotate(45deg);
+}
+.eclat-ev .eclat-ev__hero-sub {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+	line-height: 1.5 !important;
+	letter-spacing: .2em !important;
+	text-transform: uppercase;
+	color: #4f8d90 !important;               /* site teal, a shade deeper for contrast on cream */
+}
+@keyframes ee-hero-in {
+	from { opacity: 0; transform: translateY(14px); }
+	to   { opacity: 1; transform: none; }
 }
 .eclat-ev__hero + .eclat-ev__intro { margin-top: -.5rem; }
 
@@ -288,6 +344,7 @@ body.eclat-events-page #left-area { padding-bottom: clamp(4rem, 8vw, 6.5rem); }
 	.eclat-ev *,
 	.eclat-ev-single * { transition: none !important; }
 	.eclat-ev__item:hover .eclat-ev__img { transform: none; }
+	.eclat-ev__hero-inner { animation: none; }
 }
 
 /* ---- Tablet & mobile (Divi stacks columns below 981px) ---- */
@@ -300,7 +357,19 @@ body.eclat-events-page #left-area { padding-bottom: clamp(4rem, 8vw, 6.5rem); }
 	.eclat-ev__past ul { padding: 1rem 1.5rem !important; }
 }
 @media (max-width: 980px) {
-	.eclat-ev__hero { min-height: 300px; padding: 150px 6% 80px; }
+	.eclat-ev__hero {
+		align-items: flex-start;
+		min-height: 500px;
+		padding: 108px 0 60px;
+		background-position: 74% 50%;
+	}
+	.eclat-ev__hero::before {
+		background: linear-gradient(180deg, rgba(var(--ee-veil), .95) 0%, rgba(var(--ee-veil), .88) 50%, rgba(var(--ee-veil), 0) 80%);
+	}
+	.eclat-ev__hero-inner { width: 86%; text-align: center; }
+	.eclat-ev__hero-rule { margin-left: auto; margin-right: auto; }
+	.eclat-ev .eclat-ev__hero-title { font-size: clamp(2.9rem, 11vw, 4.2rem) !important; }
+	.eclat-ev .eclat-ev__hero-sub { font-size: 13px !important; letter-spacing: .14em !important; }
 }
 @media (max-width: 480px) {
 	.eclat-ev__item:nth-child(even) .eclat-ev__media { padding: 10px 0 30px 24px; }
