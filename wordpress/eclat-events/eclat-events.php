@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Éclat Events
  * Description: Események (champagne-kóstolók, rendezvények) kezelése és megjelenítése. Shortcode: [eclat_events]
- * Version:     1.2.0
+ * Version:     1.2.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: eclat-events
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ECLAT_EVENTS_VERSION = '1.2.0';
+const ECLAT_EVENTS_VERSION = '1.2.1';
 const ECLAT_EVENTS_TYPE    = 'eclat_event';
 
 /* -------------------------------------------------------------------------
@@ -95,7 +95,7 @@ function eclat_events_register() {
 			'show_in_rest'  => true,
 			'menu_icon'     => 'dashicons-calendar-alt',
 			'menu_position' => 20,
-			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail' ),
+			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),
 			'rewrite'       => array( 'slug' => 'esemeny', 'with_front' => false ),
 		)
 	);
