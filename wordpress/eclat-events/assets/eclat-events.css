@@ -31,6 +31,7 @@
 /* ---- Events page layout on Divi (plain page, no builder): full width, image header ---- */
 
 .eclat-events-page #main-content { overflow: hidden; min-height: calc(100vh - 60px); }
+.eclat-events-single #main-content { display: flow-root; } /* keep Divi's article margin inside the white area (no body-colour band above the footer) */
 body.eclat-events-page #main-content .container { padding-top: 0 !important; } /* Divi sets header height inline; the image header sits under the transparent menu instead */
 .eclat-events-page #main-content .container::before,
 .eclat-events-single #main-content .container::before,
