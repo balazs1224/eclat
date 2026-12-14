@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Éclat Events
  * Description: Események (champagne-kóstolók, rendezvények) kezelése és megjelenítése. Shortcode: [eclat_events]
- * Version:     1.1.0
+ * Version:     1.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: eclat-events
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ECLAT_EVENTS_VERSION = '1.1.0';
+const ECLAT_EVENTS_VERSION = '1.2.0';
 const ECLAT_EVENTS_TYPE    = 'eclat_event';
 
 /* -------------------------------------------------------------------------
@@ -127,6 +127,28 @@ function eclat_events_fields() {
 		'cta_label'  => 'text',
 	);
 }
+
+// Expose the event fields in the REST API / block editor (edit rights required to write).
+add_action(
+	'init',
+	function () {
+		foreach ( array_keys( eclat_events_fields() ) as $key ) {
+			register_post_meta(
+				ECLAT_EVENTS_TYPE,
+				'_eclat_event_' . $key,
+				array(
+					'type'              => 'string',
+					'single'            => true,
+					'show_in_rest'      => true,
+					'sanitize_callback' => 'sanitize_text_field',
+					'auth_callback'     => function ( $allowed, $meta_key, $post_id ) {
+						return current_user_can( 'edit_post', $post_id );
+					},
+				)
+			);
+		}
+	}
+);
 
 function eclat_events_get( $post_id, $key ) {
 	return (string) get_post_meta( $post_id, '_eclat_event_' . $key, true );
@@ -349,6 +371,37 @@ function eclat_events_facts( $post_id ) {
 	return $out ? '<ul class="eclat-ev__facts">' . $out . '</ul>' : '';
 }
 
+/**
+ * A plain (non-Divi-Builder) page whose content holds the shortcode: the plugin
+ * then lays the page out itself (full width, image header like "My Services").
+ */
+function eclat_events_is_listing_page() {
+	if ( ! is_page() ) {
+		return false;
+	}
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post || ! has_shortcode( $post->post_content, 'eclat_events' ) ) {
+		return false;
+	}
+	return ! ( function_exists( 'et_pb_is_pagebuilder_used' ) && et_pb_is_pagebuilder_used( $post->ID ) );
+}
+
+// Divi: no (empty) sidebar column on the events pages.
+add_filter(
+	'body_class',
+	function ( $classes ) {
+		$listing = eclat_events_is_listing_page();
+		if ( ! $listing && ! is_singular( ECLAT_EVENTS_TYPE ) ) {
+			return $classes;
+		}
+		$classes   = array_diff( $classes, array( 'et_right_sidebar', 'et_left_sidebar', 'et_no_sidebar' ) );
+		$classes[] = 'et_full_width_page';
+		$classes[] = $listing ? 'eclat-events-page' : 'eclat-events-single';
+		return $classes;
+	},
+	99
+);
+
 add_shortcode(
 	'eclat_events',
 	function ( $atts ) {
@@ -359,6 +412,7 @@ add_shortcode(
 				'past_limit' => 6,
 				'title'      => '',
 				'subtitle'   => '',
+				'hero'       => 'auto',
 			),
 			$atts,
 			'eclat_events'
@@ -367,6 +421,16 @@ add_shortcode(
 
 		ob_start();
 		echo '<div class="eclat-ev">';
+
+		$hero = 'yes' === $atts['hero'] || ( 'auto' === $atts['hero'] && eclat_events_is_listing_page() );
+		if ( $hero ) {
+			$page_id = get_queried_object_id();
+			$image   = get_the_post_thumbnail_url( $page_id, 'full' );
+			$image   = $image ? $image : plugins_url( 'assets/hero.jpg', __FILE__ );
+			$heading = $atts['title'] ? $atts['title'] : get_the_title( $page_id );
+			echo '<header class="eclat-ev__hero" style="background-image:url(' . esc_url( $image ) . ')"><h1 class="eclat-ev__hero-title">' . esc_html( $heading ) . '</h1></header>';
+			$atts['title'] = '';
+		}
 
 		if ( $atts['title'] || $atts['subtitle'] ) {
 			echo '<header class="eclat-ev__intro">';

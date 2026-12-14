@@ -28,6 +28,48 @@
 	white-space: nowrap;
 }
 
+/* ---- Events page layout on Divi (plain page, no builder): full width, image header ---- */
+
+.eclat-events-page #main-content { overflow: hidden; min-height: calc(100vh - 60px); }
+body.eclat-events-page #main-content .container { padding-top: 0 !important; } /* Divi sets header height inline; the image header sits under the transparent menu instead */
+.eclat-events-page #main-content .container::before,
+.eclat-events-single #main-content .container::before,
+.eclat-events-page #sidebar,
+.eclat-events-single #sidebar { display: none !important; }
+.eclat-events-page #left-area,
+.eclat-events-single #left-area { float: none; width: 100% !important; padding-right: 0 !important; padding-left: 0 !important; }
+.eclat-events-page .entry-title.main_title { display: none; } /* replaced by the image header */
+.eclat-events-page article.page { padding-bottom: 0; }
+body.eclat-events-page #left-area { padding-bottom: clamp(4rem, 8vw, 6.5rem); }
+
+.eclat-ev__hero {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 100vw;
+	min-height: 388px;
+	margin: 0 0 clamp(3.5rem, 7vw, 5.5rem) calc(50% - 50vw);
+	padding: 195px 5% 115px;
+	background-color: var(--ee-cream);
+	background-position: 50% 50%;
+	background-size: cover;
+	text-align: center;
+}
+.eclat-ev .eclat-ev__hero-title {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-family: var(--ee-script) !important;
+	font-size: clamp(3.2rem, 6vw, 5.4rem) !important;
+	font-weight: 700 !important;
+	line-height: 1.1 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	color: #fff !important;
+	text-shadow: 0 .1em .1em rgba(0, 0, 0, .8);
+}
+.eclat-ev__hero + .eclat-ev__intro { margin-top: -.5rem; }
+
 /* ---- Headings in the site's script style ---- */
 
 .eclat-ev__intro { text-align: center; max-width: 52rem; margin: 0 auto 4.5rem; }
@@ -169,11 +211,13 @@
 .eclat-ev__btn--ghost:hover { background: var(--ee-gold); border-color: var(--ee-gold); color: #fff !important; box-shadow: none; }
 
 .eclat-ev__empty {
-	font-family: var(--ee-script);
-	font-size: 2.2rem;
-	font-weight: 700;
-	color: var(--ee-ink);
+	max-width: 36rem;
+	margin: 0 auto !important;
+	padding: 2.25rem 2rem !important;
+	background: var(--ee-cream);
+	border-top: 2px solid var(--ee-gold);
 	text-align: center;
+	font-style: italic;
 }
 
 /* ---- Past events: centred script heading, list on the cream panel ---- */
@@ -253,6 +297,9 @@
 	.eclat-ev__item:nth-child(even) .eclat-ev__media { order: -1; }
 	.eclat-ev__past li { grid-template-columns: 1fr; gap: .1rem; }
 	.eclat-ev__past ul { padding: 1rem 1.5rem !important; }
+}
+@media (max-width: 980px) {
+	.eclat-ev__hero { min-height: 300px; padding: 150px 6% 80px; }
 }
 @media (max-width: 480px) {
 	.eclat-ev__item:nth-child(even) .eclat-ev__media { padding: 10px 0 30px 24px; }

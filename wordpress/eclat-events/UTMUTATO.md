@@ -21,20 +21,20 @@ Ez egy kis WordPress-bővítmény az eclatwinetour.com oldalhoz. Létrehoz egy �
 
 ## 2. Az „Events” oldal és a menüpont (egyszer)
 
-1. **Fejléc a „My Services” oldalról.** Ugyanaz a türkiz színátmenetes fejléc, mint a szolgáltatások oldalán. Nyisd meg a **My Services** oldalt a Divi Builderben → a legfelső szakasz (a „My Services” feliratú) beállításainál válaszd a **Mentés a könyvtárba** lehetőséget, nevezd el például *Oldalfejléc*-nek.
-2. **Oldalak → Új oldal**. Cím: *Events* (a magyar változat: *Események*). Webcím: `events`, illetve `esemenyek`. Ebből tudja a bővítmény, hova vezessen a „Vissza az eseményekhez” link.
-3. Divi Builderben:
-   - **Első szakasz:** *Hozzáadás a könyvtárból* → *Oldalfejléc* → a feliratot írd át *Events*-re vagy *Események*-re.
-   - **Második szakasz:** egy **Szöveg** (vagy **Kód**) modul ezzel az egy sorral:
+1. **Oldalak → Új oldal**. Cím: *Events* (a magyar változat: *Események*). Webcím: `events`, illetve `esemenyek`. Ebből tudja a bővítmény, hova vezessen a „Vissza az eseményekhez” link.
+2. Az oldal tartalma **egyetlen sor** (sima szerkesztőben, Divi Builder nélkül):
 
-     ```
-     [eclat_events title="Upcoming Events" subtitle="Champagne tastings & events"]
-     ```
+   ```
+   [eclat_events title="Upcoming Events" subtitle="Champagne tastings & events"]
+   ```
 
-     A magyar oldalon például: `[eclat_events title="Közelgő események" subtitle="Champagne-kóstolók és rendezvények"]`. A `title` a nagy, kézírásos cím, a `subtitle` alatta a türkiz, nagybetűs alcím. Mindkettő elhagyható.
+   A magyar oldalon például: `[eclat_events title="Közelgő események" subtitle="Champagne-kóstolók és rendezvények"]`.
 
-     Ha nem akarod megjeleníteni a korábbi eseményeket, add hozzá ezt: `past="no"`. Ha többet szeretnél mutatni belőlük (alapból 6): `past_limit="12"`.
-4. **Megjelenés → Menük** → add hozzá az oldalt a főmenühöz, például a *Contact* elé, és a magyar menüben a *Kapcsolat* elé → **Menü mentése**.
+   A bővítmény ekkor maga rendezi el az oldalt, mint a *My Services* oldalt: teljes szélességű fejlécképet tesz a tetejére, rá a `title` szövegét fehér, kézírásos betűkkel, alá a `subtitle`-t türkiz, nagybetűs alcímként. Az üres oldalsávot és a Divi sima oldalcímét elrejti.
+   - **Fejléckép:** alapból a *My Services* oldal kalászos képe. Másikat úgy választhatsz, hogy az oldalnak **kiemelt képet** adsz (fekvő, széles kép, pl. 1920×600 px).
+   - Ha nem akarod megjeleníteni a korábbi eseményeket, add hozzá ezt: `past="no"`. Ha többet szeretnél mutatni belőlük (alapból 6): `past_limit="12"`.
+   - Ha az oldalt mégis Divi Builderrel építed, a bővítmény nem nyúl az elrendezéshez. Ilyenkor tedd a sort egy **Szöveg** modulba, a fejlécet pedig a Divi adja.
+3. **Megjelenés → Menük** → add hozzá az oldalt a főmenühöz, például a *Contact* elé, és a magyar menüben a *Kapcsolat* elé → **Menü mentése**.
 
 **Polylang (többnyelvűség):** alapból minden esemény minden nyelvű eseményoldalon megjelenik. Ez a legegyszerűbb, mert elég egyszer felvenni őket. Ha nyelvenként külön eseményeket szeretnél: **Nyelvek → Beállítások → Egyedi bejegyzéstípusok** → pipáld be az **Események** típust. Ettől kezdve minden eseménynek nyelvet kell adni, és mindegyik csak a saját nyelvű oldalon jelenik meg.
 
@@ -57,6 +57,13 @@ Végül: **Közzététel**.
 - **Áttekintés:** az **Események** listában látszik minden esemény dátuma, helyszíne és státusza (Közelgő vagy Lezajlott).
 
 ## 4. Az első két esemény adatai
+
+**Gyors út: import.** Az `eclat-esemenyek-import.xml` fájl mindkét eseményt tartalmazza. **Eszközök → Importálás → WordPress** (első alkalommal: *Telepítés most*, majd *Importőr futtatása*) → válaszd ki a fájlt → *Fájl feltöltése és importálás* → a szerzőnél válaszd ki a saját felhasználódat → pipáld be: **Csatolmányok letöltése és importálása** → *Küldés*.
+- A *Szivarest* azonnal megjelenik, a borítóképpel együtt.
+- A *Champagne-kóstoló* **vázlatként** érkezik. Töltsd ki a Facebook-esemény adataival (dátum, helyszín, leírás, kép), majd *Közzététel*.
+- Egyszer importáld. Ha kétszer futtatod, az események nem duplázódnak, de felesleges adatsorok keletkezhetnek.
+
+Kézzel felvéve az adatok:
 
 ### Szivarest – Évindító Champagne-kóstoló
 
